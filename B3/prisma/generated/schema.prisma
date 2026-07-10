@@ -1,0 +1,62 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "./generated"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Client {
+  id        String      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name      String
+  createdAt DateTime    @default(now()) @map("created_at")
+  studies   Study[]
+  syntheses Synthesis[]
+  users     User[]
+
+  @@map("clients")
+}
+
+model User {
+  id           String @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  email        String @unique
+  passwordHash String @map("password_hash")
+  role         Role
+  clientId     String @map("client_id") @db.Uuid
+  client       Client @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("users")
+}
+
+model Synthesis {
+  id         String  @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title      String
+  isPriority Boolean @map("is_priority")
+  clientId   String  @map("client_id") @db.Uuid
+  studies    Study[]
+  client     Client  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@map("syntheses")
+}
+
+model Study {
+  id          String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  authors     String
+  year        Int
+  abstract    String
+  status      String    @default("undecided")
+  synthesisId String    @map("synthesis_id") @db.Uuid
+  clientId    String    @map("client_id") @db.Uuid
+  client      Client    @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  synthesis   Synthesis @relation(fields: [synthesisId], references: [id], onDelete: Cascade)
+
+  @@map("studies")
+}
+
+enum Role {
+  OWNER
+  EDITOR
+  VIEWER
+}

@@ -1,0 +1,28 @@
+{
+  "name": "a2-semantic-search",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Semantic search over research abstracts using local open-source embeddings and cosine similarity",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:migrate": "npx prisma migrate dev",
+    "db:seed": "node scripts/seed.js",
+    "embed": "node scripts/embed.js",
+    "evaluate": "node scripts/evaluate.js",
+    "test": "node scripts/evaluate.js"
+  },
+  "dependencies": {
+    "@huggingface/transformers": "^3.5.1",
+    "@prisma-next/extension-pgvector": "^0.14.0",
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.8.0"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "name": "sabi-core-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Multi-tenant research data platform backend with PostgreSQL RLS",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "db:push": "npx prisma db push --accept-data-loss",
+    "db:enable-rls": "node prisma/enable-rls.js",
+    "db:seed": "node prisma/seed.js",
+    "test": "node test_api.js"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.8.0",
+    "@prisma/client": "^7.8.0",
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.6",
+    "dotenv": "^17.4.2",
+    "express": "^5.2.1",
+    "jsonwebtoken": "^9.0.3",
+    "pg": "^8.22.0"
+  },
+  "devDependencies": {
+    "prisma": "^7.8.0"
+  }
+}
