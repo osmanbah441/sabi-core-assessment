@@ -17,20 +17,15 @@ export default function HomeScreen({
   return (
     <div className="tonal-layer-0 min-h-screen text-on-surface flex flex-col justify-between selection:bg-primary-fixed-dim selection:text-on-primary-fixed">
       
-      {/* Main Content Area */}
-      <main className="flex-1 max-w-[1200px] w-full mx-auto px-container-padding py-12">
-        {/* Welcome Header */}
+      <main className="flex-1 max-w-[1080px] w-full mx-auto px-container-padding py-12">
         <section className="mb-10 text-center md:text-left flex flex-col md:flex-row md:items-end justify-between gap-6 border-b border-outline-variant/20 pb-8">
           <h1 className="font-display-title text-display-title text-on-surface mb-2 font-black leading-none ">
             Research Screener
           </h1>
         </section>
        
+        <SearchBar value={searchQuery} onChange={setSearchQuery} className={'md:mb-10'} />
 
-        {/* Refactored Centered Search Bar */}
-        <SearchBar value={searchQuery} onChange={setSearchQuery} />
-
-        {/* Available Batches Grid */}
         <section className="flex flex-col gap-6">
           {filteredBatches.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

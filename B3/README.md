@@ -23,6 +23,10 @@ alongside RLS boundaries.
 Create a `.env` file in the root directory:
 
 ```env
+# To use the provided database in docker-compose: 
+# Change the docker-compose.yml file to point to your own database if needed
+# Then run the application using docker-compose up
+
 DATABASE_URL="postgresql://sabicore_admin:password123@localhost:5432/sabicore_dev?schema=public"
 APP_DATABASE_URL="postgresql://sabi_app:sabi_secure_pass123@localhost:5432/sabicore_dev?schema=public"
 JWT_SECRET="sabi_super_secure_secret_token_key_12345"
@@ -58,7 +62,7 @@ npm run seed
 # Start the application server
 npm run start
 
-# Run the automated test suite
+# Run the automated test suite note new terminal needed for the test
 npm run test
 ```
 
@@ -129,26 +133,21 @@ multi-tenant isolation guarantees.
 
 ### 3. Verify Active Blocking on Cross-Tenant Infiltration (RLS Leak Proof)
 
-To acquire valid test targets across different client scopes, run this query
-inside your master database terminal to locate sample study UUIDs:
+To acquire valid test targets across different client scopes, run this query:
 
 ```sql
 SELECT DISTINCT ON (client_id) id AS study_id, client_id, title FROM studies;
 ```
 
+This query will return unique studies id for each client. In our case, it will
+return 2 studies id, one for client 1 and one for client 2. use this when you
+need to target an out-of-bounds record for testing purposes. one studies will
+success if the current user is an owner or viewer and fail it not so try out
+both.
+
 - **Method:** `GET`
 - **URL:** `http://localhost:3000/api/studies/:id`
-- **Action:** Target an out-of-bounds record by replacing `:id` with a valid
-  study UUID belonging to a **different** client workspace.
-- **Expected Behavior:** The RLS policy completely masks the target entity's
-  existence. The query returns an empty response block to the application
-  wrapper, preventing data leakage and throwing a clean 404 block:
-
-```json
-{
-  "error": "Study not found"
-}
-```
+- **Action:** use the id fetched from the previous query
 
 ### 4. Verify Role-Based Mutation Limits (RBAC Policy Enforcement)
 
@@ -156,7 +155,7 @@ If the authenticated user logs in with a restricted `viewer` role, the system
 prevents illegal resource modifications or deletions outside their authorization
 grade.
 
-- **Method:** `DELETE` (or `PATCH`)
+- **Method:** `DELETE`
 - **URL:** `http://localhost:3000/api/studies/:id` _(Targeting an ID that exists
   within their own client space)_
 - **Expected Behavior:** RBAC validations guard the structural mutation

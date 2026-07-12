@@ -1,8 +1,8 @@
 
 
-export default function SearchBar({ value, onChange }) {
+export default function SearchBar({ value, onChange, className }) {
   return (
-    <div className="mb-10 max-w-xl mx-auto"> {/* Added mx-auto to center align */}
+    <div className={`max-w-full mx-auto ${className}`}> 
       <div className="relative flex items-center">
         <span className="material-symbols-outlined absolute left-4 text-outline select-none">
           search

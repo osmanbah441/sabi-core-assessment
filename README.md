@@ -24,6 +24,7 @@ configurations:
 ├── A2/                      # Track 3: Node.js + Express Semantic Search API
 ├── docker-compose.yml       # Shared PostgreSQL 17 + pgvector Infrastructure
 └── README.md                # This Parent Layout Document
+└── mock_data.json           # Mock data for the entire assessment
 ```
 
 ## Infrastructure Setup
@@ -34,8 +35,8 @@ local multi-container environment is provided.
 
 ### Prerequisites
 
-- Node.js: v18 or higher
-- npm: v9 or higher
+- Node.js: v24 or higher
+- npm: v11 or higher
 - Docker & Docker Compose
 
 ## Spin Up the Database
@@ -48,7 +49,12 @@ docker compose up -d
 
 ### verify the container is running
 docker container list -f name=sabicore-postgres
-
-### connect to the database shell
-docker exec -it sabicore-postgres psql -U sabicore_admin -d sabicore_dev
 ```
+
+## NOTE:
+
+This container uses port 5432, which is the default port for PostgreSQL. If you
+have a PostgreSQL server running on your machine, you will need to stop it
+before running this command or you can change the port in the
+`docker-compose.yml` file. Note also to change the entire port in the B3 and A2
+applications .env files to match.

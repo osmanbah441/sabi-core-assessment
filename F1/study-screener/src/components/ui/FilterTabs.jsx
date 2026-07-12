@@ -1,11 +1,6 @@
 import React from 'react';
 
-// ==========================================
-// NEW MODULAR SUB-COMPONENTS
-// ==========================================
-/**
- * FilterTabs renders the selection chips to slice studies by status.
- */
+
 export function FilterTabs({ activeFilter, onFilterChange }) {
   const tabs = [
     { key: 'all', label: 'All' },

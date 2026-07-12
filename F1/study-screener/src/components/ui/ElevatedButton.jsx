@@ -1,19 +1,6 @@
 import React from 'react';
 
-/**
- * Reusable Elevated Button styled with shadow transitions,
- * hover brightness shifts, and scale-shrinking micro-interactions.
- *
- * @param {Object} props
- * @param {React.ReactNode} props.children - Text or label of the button.
- * @param {() => void} [props.onClick] - Click handler.
- * @param {string} [props.variant] - Button color theme: 'primary' | 'success' | 'error' | 'warning' | 'neutral' | 'ghost'.
- * @param {string} [props.icon] - Material icon name (optional).
- * @param {string} [props.shortcut] - Keyboard shortcut key to display (optional).
- * @param {boolean} [props.disabled] - Disabled state.
- * @param {string} [props.className] - Additional Tailwind classes.
- * @param {string} [props.type] - HTML button type attribute.
- */
+
 export default function ElevatedButton({
   children,
   onClick,
