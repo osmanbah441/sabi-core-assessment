@@ -1,4 +1,4 @@
-import initialData from '../data/dataset.json';
+import initialData from '../../../../mock_data.json';
 
 const STORAGE_KEY = 'study_screener_data';
 

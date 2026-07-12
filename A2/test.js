@@ -1,5 +1,5 @@
-import { search } from "../lib/search.js";
-import { prisma } from "../db.js";
+import { search } from "./utils.js";
+import { prisma } from "./prisma/client.js";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Three test queries spanning both synthesis groups

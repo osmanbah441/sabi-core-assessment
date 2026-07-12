@@ -10,7 +10,7 @@ CREATE TABLE "abstracts" (
     "year" INTEGER NOT NULL,
     "abstract" TEXT NOT NULL,
     "synthesis_title" TEXT NOT NULL,
-    "embedding" vector(384),
+    "embedding" vector(768),
 
     CONSTRAINT "abstracts_pkey" PRIMARY KEY ("id")
 );

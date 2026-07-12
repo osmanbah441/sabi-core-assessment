@@ -1,10 +1,11 @@
 import express, { json } from 'express';
 import cors from 'cors';
 import pkg from 'jsonwebtoken';
-const { sign, verify } = pkg;
+const { sign } = pkg;
 import { compareSync } from 'bcryptjs';
-import {db, prisma} from './db.js';
-import { middleware } from './middleware.js';
+import {db} from './db.js';
+import { prismaAuthMiddleware } from './middleware.js';
+import { prisma } from './prisma/client.js';
 import dotenv from 'dotenv';
 dotenv.config();
 
@@ -32,7 +33,7 @@ app.post('/api/auth/login', async (req, res, next) => {
     const token = sign(
       { id: user.id, email: user.email, role: user.role, clientId: user.clientId },
       process.env.JWT_SECRET,
-      { expiresIn: '8h' }
+      { expiresIn: '1h' }
     );
 
     return res.json({
@@ -44,20 +45,24 @@ app.post('/api/auth/login', async (req, res, next) => {
   }
 });
 
+// Apply the prismaAuthMiddleware to all routes that require authentication
+app.use(prismaAuthMiddleware);
+
+
 // ─────────────────────────────────────────────────────────────────────────────
 // Syntheses
 // ─────────────────────────────────────────────────────────────────────────────
 
 // GET /api/syntheses
 // Returns { meta: { total, priorityCount, totalStudies }, data: [...] }
-app.get('/api/syntheses', middleware, async (req, res, next) => {
+app.get('/api/syntheses', async (req, res, next) => {
   try {
     return res.json(await db.getSyntheses(req.tx));
   } catch (err) { next(err); }
 });
 
 // GET /api/syntheses/:id
-app.get('/api/syntheses/:id', middleware, async (req, res, next) => {
+app.get('/api/syntheses/:id', async (req, res, next) => {
   try {
     const synthesis = await db.getSynthesisById(req.tx, req.params.id);
     if (!synthesis) return res.status(404).json({ error: 'Synthesis not found' });
@@ -66,7 +71,7 @@ app.get('/api/syntheses/:id', middleware, async (req, res, next) => {
 });
 
 // POST /api/syntheses
-app.post('/api/syntheses', middleware, async (req, res, next) => {
+app.post('/api/syntheses', async (req, res, next) => {
   try {
     const { title, isPriority } = req.body;
     if (!title) return res.status(400).json({ error: 'Missing required field: title' });
@@ -78,7 +83,7 @@ app.post('/api/syntheses', middleware, async (req, res, next) => {
 });
 
 // PATCH /api/syntheses/:id
-app.patch('/api/syntheses/:id', middleware, async (req, res, next) => {
+app.patch('/api/syntheses/:id', async (req, res, next) => {
   try {
     const { title, isPriority } = req.body;
     if (title === undefined && isPriority === undefined) {
@@ -92,7 +97,7 @@ app.patch('/api/syntheses/:id', middleware, async (req, res, next) => {
 });
 
 // DELETE /api/syntheses/:id
-app.delete('/api/syntheses/:id', middleware, async (req, res, next) => {
+app.delete('/api/syntheses/:id', async (req, res, next) => {
   try {
     await db.deleteSynthesis(req.tx, req.params.id);
     return res.status(204).send();
@@ -105,7 +110,7 @@ app.delete('/api/syntheses/:id', middleware, async (req, res, next) => {
 
 // GET /api/studies?synthesisId=<uuid>&status=<string>
 // Returns { meta: { total, byStatus }, data: [...] }
-app.get('/api/studies', middleware, async (req, res, next) => {
+app.get('/api/studies', async (req, res, next) => {
   try {
     const { synthesisId, status } = req.query;
     return res.json(await db.getStudies(req.tx, { synthesisId, status }));
@@ -113,7 +118,7 @@ app.get('/api/studies', middleware, async (req, res, next) => {
 });
 
 // GET /api/studies/:id
-app.get('/api/studies/:id', middleware, async (req, res, next) => {
+app.get('/api/studies/:id', async (req, res, next) => {
   try { 
     const study = await db.getStudyById(req.tx, req.params.id);
     if (!study) return res.status(404).json({ error: 'Study not found' });
@@ -122,7 +127,7 @@ app.get('/api/studies/:id', middleware, async (req, res, next) => {
 });
 
 // POST /api/studies
-app.post('/api/studies', middleware, async (req, res, next) => {
+app.post('/api/studies', async (req, res, next) => {
   try {
     const { title, authors, year, abstract, status, synthesisId } = req.body;
     if (!title || !authors || !year || !abstract || !synthesisId) {
@@ -138,7 +143,7 @@ app.post('/api/studies', middleware, async (req, res, next) => {
 });
 
 // PATCH /api/studies/:id
-app.patch('/api/studies/:id', middleware, async (req, res, next) => {
+app.patch('/api/studies/:id', async (req, res, next) => {
   try {
     const { title, authors, year, abstract, status } = req.body;
     if (![title, authors, year, abstract, status].some(v => v !== undefined)) {
@@ -154,7 +159,7 @@ app.patch('/api/studies/:id', middleware, async (req, res, next) => {
 });
 
 // DELETE /api/studies/:id
-app.delete('/api/studies/:id', middleware, async (req, res, next) => {
+app.delete('/api/studies/:id', async (req, res, next) => {
   try {
     await db.deleteStudy(req.tx, req.params.id);
     return res.status(204).send();

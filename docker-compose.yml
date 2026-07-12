@@ -1,0 +1,20 @@
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.0-pg17
+    container_name: sabicore-postgres
+    environment:
+      POSTGRES_USER: sabicore_admin
+      POSTGRES_PASSWORD: password123
+      POSTGRES_DB: sabicore_dev
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U sabicore_admin -d sabicore_dev" ]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  postgres_data:

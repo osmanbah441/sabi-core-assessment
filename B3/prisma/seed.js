@@ -1,4 +1,4 @@
-import { prisma } from '../db.js';
+import { prismaAdmin } from './client.js';
 import { hashSync } from 'bcryptjs';
 import { existsSync, readFileSync } from 'fs';
 import { resolve, dirname } from 'path';
@@ -14,7 +14,7 @@ async function main() {
   console.log('Starting database seeding...');
 
   // 1. Load the dataset from F1
-  const datasetPath = resolve(__dirname, '../../F1/study-screener/src/data/dataset.json');
+  const datasetPath = resolve(__dirname, '../../mock_data.json');
   if (!existsSync(datasetPath)) {
     throw new Error(`Dataset file not found at ${datasetPath}`);
   }
@@ -32,13 +32,13 @@ async function main() {
   // Because of cascading deletes configured in Prisma and PostgreSQL schema, 
   // deleting all clients will automatically delete all users, syntheses, and studies.
   console.log('Clearing existing data...');
-  await prisma.client.deleteMany({});
+  await prismaAdmin.client.deleteMany({});
 
   const commonPasswordHash = hashSync('password123', 10);
 
   // 3. Populate Client 1: Alpha Health Group
   console.log('Seeding Client 1: Alpha Health Group...');
-  const client1 = await prisma.client.create({
+  const client1 = await prismaAdmin.client.create({
     data: {
       name: 'Alpha Health Group',
       users: {
@@ -58,7 +58,7 @@ async function main() {
     }
   });
 
-  const synthesis1 = await prisma.synthesis.create({
+  const synthesis1 = await prismaAdmin.synthesis.create({
     data: {
       title: alphaDataset.title,
       isPriority: alphaDataset.isPriority,
@@ -68,7 +68,7 @@ async function main() {
 
   console.log(`Seeding ${alphaDataset.studies.length} studies for Alpha Health Group...`);
   for (const study of alphaDataset.studies) {
-    await prisma.study.create({
+    await prismaAdmin.study.create({
       data: {
         title: study.title,
         authors: study.authors,
@@ -83,7 +83,7 @@ async function main() {
 
   // 4. Populate Client 2: Beta Metabolic Lab
   console.log('Seeding Client 2: Beta Metabolic Lab...');
-  const client2 = await prisma.client.create({
+  const client2 = await prismaAdmin.client.create({
     data: {
       name: 'Beta Metabolic Lab',
       users: {
@@ -98,7 +98,7 @@ async function main() {
     }
   });
 
-  const synthesis2 = await prisma.synthesis.create({
+  const synthesis2 = await prismaAdmin.synthesis.create({
     data: {
       title: betaDataset.title,
       isPriority: betaDataset.isPriority,
@@ -108,7 +108,7 @@ async function main() {
 
   console.log(`Seeding ${betaDataset.studies.length} studies for Beta Metabolic Lab...`);
   for (const study of betaDataset.studies) {
-    await prisma.study.create({
+    await prismaAdmin.study.create({
       data: {
         title: study.title,
         authors: study.authors,
@@ -130,5 +130,5 @@ main()
     process.exit(1);
   })
   .finally(async () => {
-    await prisma.$disconnect();
+    await prismaAdmin.$disconnect();
   });

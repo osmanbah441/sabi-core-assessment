@@ -1,0 +1,23 @@
+generator client {
+  provider        = "prisma-client-js"
+  output          = "./generated"
+  previewFeatures = ["postgresqlExtensions"]
+}
+
+datasource db {
+  provider   = "postgresql"
+  extensions = [vector]
+}
+
+model Abstract {
+  id             String                      @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  externalId     String                      @unique @map("external_id")
+  title          String
+  authors        String
+  year           Int
+  abstract       String
+  synthesisTitle String                      @map("synthesis_title")
+  embedding      Unsupported("vector(768)")?
+
+  @@map("abstracts")
+}
